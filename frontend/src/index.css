@@ -1,0 +1,81 @@
+@import "tailwindcss";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+
+/*
+  LedgerLens tokens
+  abyss   #08111f  page
+  ledger  #0d1a2e  panels
+  seam    #1b2c47  borders / grid lines
+  mist    #8fa3bf  secondary text
+  paper   #e6edf7  primary text
+  signal  #3fd0e0  interactive accent (cyan)
+  cobalt  #4c86f5  secondary series (blue)
+  Risk colours (amber -> crimson) are reserved for risk values only.
+*/
+@theme {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-abyss: #08111f;
+  --color-ledger: #0d1a2e;
+  --color-ledger-2: #11223b;
+  --color-seam: #1b2c47;
+  --color-seam-2: #26395a;
+  --color-mist: #8fa3bf;
+  --color-dim: #5d7192;
+  --color-paper: #e6edf7;
+  --color-signal: #3fd0e0;
+  --color-signal-deep: #1a8fa0;
+  --color-cobalt: #4c86f5;
+  --color-low: #3fb98a;
+  --color-elevated: #f0b54a;
+  --color-high: #f2774e;
+  --color-critical: #ee4d6b;
+}
+
+@layer base {
+  html { color-scheme: dark; }
+  body {
+    @apply bg-abyss text-paper font-sans antialiased;
+    font-size: 14px;
+    line-height: 1.5;
+    font-feature-settings: "tnum" 1, "cv11" 1;
+  }
+  :focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: color-mix(in oklab, var(--color-signal) 35%, transparent); }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-seam-2) transparent; }
+}
+
+@utility btn {
+  @apply inline-flex items-center gap-1.5 rounded-lg px-3 h-8 text-[13px] font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed;
+}
+
+@layer components {
+  .panel { @apply bg-ledger border border-seam rounded-xl; }
+  .panel-head { @apply flex items-center justify-between gap-3 px-4 pt-3.5 pb-2; }
+  .panel-title { @apply text-[13px] font-semibold text-paper tracking-[0.005em]; }
+  .panel-sub { @apply text-xs text-mist; }
+  .btn-primary { @apply btn bg-signal text-abyss hover:bg-[#62dcea]; }
+  .btn-ghost { @apply btn border border-seam-2 text-paper hover:bg-ledger-2; }
+  .input { @apply h-8 rounded-lg bg-abyss border border-seam-2 px-2.5 text-[13px] text-paper placeholder:text-dim focus:border-signal focus:outline-none; }
+  .label { @apply block text-xs text-mist mb-1; }
+  .id { @apply font-mono text-[12px] tracking-tight; }
+  .table { @apply w-full text-[13px]; }
+  .table th { @apply text-left font-medium text-mist text-xs px-3 py-2 border-b border-seam whitespace-nowrap; }
+  .table td { @apply px-3 py-2 border-b border-seam/60 whitespace-nowrap; }
+  .table tbody tr { @apply transition-colors; }
+  .table tbody tr.clickable { @apply cursor-pointer hover:bg-ledger-2; }
+  .chip { @apply inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium border; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@keyframes tape-in { from { transform: scaleY(0.15); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+.tape-bar { transform-origin: bottom; animation: tape-in 600ms cubic-bezier(.2,.7,.2,1) both; }
+
+.recharts-cartesian-grid line { stroke: var(--color-seam); }
+.recharts-text { fill: var(--color-mist); font-size: 11px; }

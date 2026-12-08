@@ -1,50 +1,37 @@
-# Handoff: what is done, what is next
+# Handoff
 
-## Done (milestones M2, M4, M5-core, M6-partial)
+## Status: application complete
 
-| Area | State |
+| Milestone | State |
 |---|---|
-| Graph engine (structures, 12 algorithms, builders) | complete, tested against NetworkX / brute force |
-| Synthetic AML generator v2 | complete, shortcut regression tests |
-| Point-in-time features | complete, leakage tests |
-| Elliptic loader + schema validation + training script | complete, tested on format-only fixtures |
-| Training / evaluation (LR, RF; XGBoost path written) | complete for LR/RF; XGBoost untested (package unavailable) |
-| Tests | 427 passing (`cd backend && pytest`) |
+| Graph engine (12 algorithms + temporal reach) | complete, tested against NetworkX / brute force |
+| Synthetic AML generator v2, point-in-time features | complete |
+| M1 infrastructure: config, DB, FastAPI app, CORS, logging, error envelope | complete |
+| M3 data layer: 8 tables, Alembic migration `0001`, loaders (synthetic + Elliptic) | complete |
+| XGBoost | trained; real synthetic metrics recorded (methodology §7) |
+| Scoring + SHAP | batch predictions for every model; cached TreeExplainer / LinearExplainer explanations |
+| API routes | 30 operations (see `docs/api.md`) |
+| Frontend, 7 modules | complete (see `docs/screenshots`) |
+| E2E | 4 Playwright workflows |
+| Docs | README, architecture, API, algorithms, methodology, deployment, demo script |
 
-## Not started (requires package installs)
+Tests: backend 549 (427 original + 83 tracing + 39 integration on SQLite and PostgreSQL), frontend 24,
+E2E 4.
 
-Order for the next session — each step ends with its tests green:
+## Open items
 
-1. **M1 infrastructure**: `docker-compose.yml` (PostgreSQL 16), `.env.example`, `app/config.py`
-   (pydantic-settings), `app/database.py`, FastAPI app with `/api/health`, CORS, logging (no account ids
-   in logs), uniform error envelope.
-2. **M3 data layer**: SQLAlchemy models (`datasets, accounts, transactions, tx_flow_edges, model_versions,
-   predictions, explanations, case_notes`), Alembic migration, loaders for synthetic CSVs and Elliptic.
-3. **XGBoost**: install, run `train_synthetic` + `train_elliptic` (both feature sets); record real metrics.
-4. **Scoring + SHAP**: batch-score all transactions into `predictions`; `TreeExplainer` explanations,
-   cached in `explanations`; plain-language text built only from SHAP values and `FEATURE_DESCRIPTIONS`.
-5. **API routes**: dashboard, transactions (search/filter/sort/paginate), accounts, graph (network, neighbours,
-   shortest path, temporal trace, components, cycles, chains), fraud (predict, explanation), analytics.
-   Integration tests with `httpx`/TestClient against SQLite and PostgreSQL.
-6. **Frontend**: Vite + React + TS + Tailwind, React Router, React Query, Recharts, Cytoscape (fcose),
-   lucide-react. Seven pages; dataset switcher with SYNTHETIC/REAL badge.
-7. **E2E**: Playwright workflows (open flagged tx → explanation → trace → account page → network).
-8. **Docs**: screenshots, API reference, demo script, deployment notes.
+1. **Elliptic (real) results.** The dataset could not be downloaded in the build environment (Kaggle and
+   PyG hosts blocked). The full path is implemented and tested on a format-only fixture. Run
+   `python -m scripts.bootstrap --skip-synthetic --elliptic /path/to/elliptic_bitcoin_dataset`, then copy
+   the numbers from `artifacts/models/elliptic_*/summary.json` into the README.
+2. **Docker image build** not run in the build environment (Docker Hub blocked). The container steps were run directly.
+3. Optional stretch goals: authentication for case notes; a GNN baseline (`requirements-gnn.txt`).
 
-## Resuming in a new chat
-
-Upload `ledgerlens.zip` and say: *"Continue LedgerLens from docs/HANDOFF.md, step 1."*
-The first action should be `cd backend && pytest` to confirm 427 passing tests.
-
-## Moving to WSL Ubuntu
+## Resuming
 
 ```bash
-mkdir -p ~/projects && cd ~/projects
-unzip /mnt/c/Users/<you>/Downloads/ledgerlens.zip     # creates ~/projects/ledgerlens (with git history)
-cd ledgerlens/backend
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements-core.txt
-pytest
+cd backend && pytest                      # 549 passing
+python -m scripts.bootstrap               # rebuild DB, models, predictions
+uvicorn app.main:app --reload
+cd ../frontend && npm ci && npm run dev
 ```
-
-Keep the project under `~/projects` (Linux filesystem), not `/mnt/c`, for fast file access.

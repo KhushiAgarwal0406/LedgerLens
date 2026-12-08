@@ -12,3 +12,6 @@ data/processed/*
 data/synthetic/*
 artifacts/models/*
 !**/.gitkeep
+frontend/test-results/
+frontend/playwright-report/
+*.db

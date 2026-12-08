@@ -28,7 +28,9 @@ Per-time-step metrics are reported because the literature on this dataset docume
 drop after a dark-market shutdown late in the timeline; showing that degradation is more honest than a
 single averaged number.
 
-*Status: protocol implemented and tested on format-only fixtures; not yet run on the real files.*
+*Status: protocol implemented and tested end-to-end (training, loading, scoring, API, UI) on format-only
+fixtures. It has not been run on the real files, because the dataset could not be downloaded in the build
+environment. No Elliptic numbers are reported anywhere.*
 
 ## 3. Synthetic dataset
 
@@ -89,3 +91,34 @@ order does not matter. Labels, pattern ids and the generator's `is_mule` flag ar
   enumerating structural cycles from every node did not finish. Investigations now use focused search,
   an expansion budget with a `truncated` flag, and time-respecting cycles (which are also the semantically
   correct definition of round-tripping).
+
+## 7. Synthetic results (pipeline check only, NOT real-world performance)
+
+Seed 42, chronological split by day: train 1–60, validation 61–75, test 76–90 (9,686 test
+transactions, 103 illicit, prevalence 1.06%). Thresholds chosen by max F1 on validation.
+
+| Model | Class weighting | Precision | Recall | F1 | ROC-AUC | PR-AUC | Val PR-AUC |
+|---|---|---|---|---|---|---|---|
+| Logistic regression | balanced | 0.199 | 0.563 | 0.294 | 0.960 | 0.218 | 0.369 |
+| Random forest | balanced_subsample | 0.629 | 0.641 | 0.635 | 0.983 | 0.688 | 0.620 |
+| XGBoost | scale_pos_weight = 52.95 | 0.639 | 0.515 | 0.570 | 0.972 | 0.609 | 0.607 |
+
+The random forest is the active model because it has the best **validation** PR-AUC. That it also leads
+on test is a result, not the reason it was chosen.
+
+## 8. Scoring and explanations in the application
+
+* Every transaction is scored by every model; each prediction stores its split. Scores in the training
+  period are in-sample and the UI labels them as such.
+* SHAP values are exact for these model classes: `TreeExplainer` (RF in probability space, XGBoost in
+  log-odds) and `LinearExplainer` for logistic regression (log-odds, independent masker over a 1,000-row
+  training-period background in standardised feature space). Each explanation satisfies
+  `base_value + Σ shap = model output`; the integration tests check this for all three models.
+* The plain-language summary is built only from the SHAP values, the feature values and
+  `FEATURE_DESCRIPTIONS`; it names the three largest positive and two largest negative contributions and
+  always states that a score is a risk indicator, not a finding.
+* Global importance is mean |SHAP| over a random sample of 600 test-period transactions, shown next to
+  the models' built-in importance.
+* Scoring a new transaction (`POST /fraud/score`) applies the training feature code to the involved
+  accounts' history before the timestamp. A test re-derives stored transactions this way and gets
+  identical features.
