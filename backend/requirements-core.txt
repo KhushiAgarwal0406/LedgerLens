@@ -1,0 +1,8 @@
+# Needed by the code that exists today (graph engine, generator, ML pipeline, tests).
+# Versions are lower bounds verified in the build environment.
+numpy>=2.0
+pandas>=2.2
+scikit-learn>=1.5
+joblib>=1.4
+networkx>=3.1        # tests only (reference oracle); needs simple_cycles(length_bound=...)
+pytest>=8

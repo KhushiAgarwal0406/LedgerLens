@@ -1,0 +1,3 @@
+# Optional stretch goal (graph neural network). Not required for the application.
+torch
+torch-geometric
